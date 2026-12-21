@@ -1,0 +1,46 @@
+---
+description: Provenienza layer, naming proxy/ufficiale/preview, niente FWI spurio, gate raster analysis-ready
+alwaysApply: true
+---
+
+# Area Dati — vincoli obbligatori
+
+## Terminologia FWI
+
+- Non chiamare **FWI** nulla che non provenga da **EFFIS/CEMS** (prodotto ufficiale).
+- I segnali MODIS/PC o indici derivati si chiamano **indice proxy** (es. `fire_hotspot_proxy_modis`).
+- Mai un file o layer chiamato solo `fwi` / `fwi.tif` se è un proxy.
+
+## Provenienza (obbligatoria)
+
+Ogni layer ha metadati sidecar YAML/JSON accanto al file (o entry in `layers_provenance` nel context job):
+
+```yaml
+layer: fire_hotspot_proxy_modis
+tipo: proxy        # proxy | ufficiale | preview
+fonte: Planetary Computer MODIS 14A2
+data_riferimento: 2026-12-04
+crs: EPSG:4326
+unita: segnale_binario
+```
+
+Campi minimi: `layer`, `tipo`, `fonte`, `data_riferimento`, `crs`, `unita`.
+Se la fonte non è chiara: **chiedi prima di usare** il dato.
+
+## Naming file
+
+- Qualificatore obbligatorio: `*_proxy_*`, `*_ufficiale_*`, o `preview_*`.
+- Esempi: `fwi_ufficiale_effis_YYYYMMDD.tif`, `fire_hotspot_proxy_modis_YYYYMMDD.tif`, `preview_ndvi_….png`.
+- Helper: `dashboard_engine.provenance.naming`.
+
+## Preview vs analitica
+
+- PNG/JPG/WMS/`uint8` palette **non** entrano in calcoli o statistiche ufficiali.
+- Gate: `dashboard_engine.provenance.is_analysis_ready(path)` (rasterio: CRS, dtype≠uint8, nodata).
+- Valori da preview PC restano etichettati **Screening (proxy/preview)** in UI e PDF.
+- FWI ufficiale GeoTIFF/NetCDF: solo come `tipo: ufficiale`; il proxy serve a confronto/gap-filling.
+
+## Output utente
+
+- Badge UI/PDF: `Screening (proxy)` vs `Dato ufficiale` (o misto).
+- Codice: `maturity_badge()` / `data_maturity_badge` nel context.

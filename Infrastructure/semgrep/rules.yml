@@ -1,0 +1,48 @@
+rules:
+  - id: dac-no-pickle
+    languages: [python]
+    severity: ERROR
+    message: "pickle is forbidden — use JSON schemas instead"
+    pattern-either:
+      - pattern: pickle.$ANY
+      - pattern: import pickle
+      - pattern: from pickle import $X
+
+  - id: dac-no-yaml-unsafe-load
+    languages: [python]
+    severity: ERROR
+    message: "Use yaml.safe_load — unsafe load is forbidden"
+    pattern: yaml.load(...)
+
+  - id: dac-no-eval
+    languages: [python]
+    severity: ERROR
+    message: "eval/exec are forbidden"
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+
+  - id: dac-subprocess-shell
+    languages: [python]
+    severity: ERROR
+    message: "subprocess with shell=True is forbidden"
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+
+  - id: dac-no-log-environ
+    languages: [python]
+    severity: ERROR
+    message: "Do not log os.environ — secrets may leak"
+    pattern-either:
+      - pattern: logging.$F(os.environ)
+      - pattern: logger.$F(os.environ)
+      - pattern: log.$F(os.environ)
+      - pattern: print(os.environ)
+
+  - id: dac-no-log-secret-key-attr
+    languages: [python]
+    severity: ERROR
+    message: "Do not log secret_key raw value; use safe_public_dict()"
+    pattern-either:
+      - pattern: logging.$F(..., settings.secret_key.get_secret_value(), ...)
+      - pattern: logger.$F(..., settings.secret_key.get_secret_value(), ...)
+      - pattern: log.$F(..., settings.secret_key.get_secret_value(), ...)

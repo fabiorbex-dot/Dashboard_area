@@ -1,0 +1,26 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app/Backend:/app/Engine:/app/Workers:/app/Cache:/app/Storage:/app/Database
+
+RUN useradd --create-home --uid 10001 appuser
+
+WORKDIR /app
+COPY pyproject.toml README.md ./
+COPY Backend ./Backend
+COPY Engine ./Engine
+COPY Workers ./Workers
+COPY Cache ./Cache
+COPY Storage ./Storage
+COPY Database ./Database
+
+RUN pip install --upgrade pip \
+ && pip install -e ".[dev]" \
+ && mkdir -p /app/Storage/data \
+ && chown -R appuser:appuser /app
+
+USER appuser
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

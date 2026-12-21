@@ -1,0 +1,7 @@
+# Esempio sidecar obbligatorio accanto al raster
+layer: fire_hotspot_proxy_brindisi
+tipo: proxy        # proxy | ufficiale | preview
+fonte: Open-Meteo + Sentinel-2 L2A preview (non FWI EFFIS)
+data_riferimento: 2026-12-04
+crs: EPSG:32633
+unita: adimensionale
